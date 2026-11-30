@@ -1,0 +1,6 @@
+{
+  "name": "Tutor AI Agent",
+  "description": "Your Personal AI Learning Companion for structured study plans, active recall, code walkthroughs, and interactive tutoring.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

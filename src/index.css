@@ -1,0 +1,247 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --accent-primary: #7e3bf2;
+  --accent-from: #8b5cf6;
+  --accent-to: #6d28d9;
+  --accent-glow: rgba(126, 59, 242, 0.45);
+  --accent-ring: rgba(168, 85, 247, 0.35);
+  --tutor-font: 'Courier New', Courier, monospace;
+  --tutor-font-size: 14px;
+}
+
+.app-font-root {
+  font-family: var(--tutor-font);
+  font-size: var(--tutor-font-size, 14px);
+  letter-spacing: -0.015em;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(14, 15, 22, 0.35);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2e3047;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+}
+
+/* Glassmorphism and ambient glow */
+.glass-panel {
+  background: rgba(22, 23, 34, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html:not(.dark) .glass-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.purple-glow-btn {
+  background: linear-gradient(135deg, var(--accent-from) 0%, var(--accent-to) 100%);
+  box-shadow: 0 4px 18px var(--accent-glow);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.purple-glow-btn:hover {
+  box-shadow: 0 6px 24px var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+/* City Night Bokeh Rain Background */
+.chat-bg-rain {
+  background-color: #0b0c10;
+  background-image:
+    radial-gradient(circle at 75% 20%, rgba(139, 92, 246, 0.24) 0%, transparent 40%),
+    radial-gradient(circle at 25% 65%, rgba(67, 56, 202, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.18) 0%, transparent 35%),
+    linear-gradient(to bottom, rgba(12, 13, 18, 0.68), rgba(10, 11, 15, 0.88)),
+    url('/src/assets/images/rain_city_bokeh_1795665089957.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+html:not(.dark) .chat-bg-rain {
+  background-color: #eef2f8;
+  background-image:
+    radial-gradient(circle at 75% 20%, rgba(139, 92, 246, 0.14) 0%, transparent 42%),
+    linear-gradient(to bottom, rgba(244, 246, 251, 0.84), rgba(238, 241, 248, 0.92)),
+    url('/src/assets/images/rain_city_bokeh_1795665089957.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.chat-bg-dark {
+  background-color: #0d0e14;
+  background-image: radial-gradient(circle at 50% 45%, rgba(26, 27, 40, 0.85) 0%, #090a0f 100%);
+}
+
+html:not(.dark) .chat-bg-dark {
+  background-color: #f8fafc;
+  background-image: radial-gradient(circle at 50% 45%, rgba(241, 245, 249, 0.95) 0%, #eef2f6 100%);
+}
+
+.chat-bg-purple {
+  background: radial-gradient(circle at 50% 30%, #3b1968 0%, #15092a 60%, #090314 100%);
+}
+
+html:not(.dark) .chat-bg-purple {
+  background: radial-gradient(circle at 50% 30%, #ede9fe 0%, #e0e7ff 60%, #f5f3ff 100%);
+}
+
+.chat-bg-icons {
+  background-color: #0f1119;
+  background-image:
+    linear-gradient(to bottom, rgba(14, 16, 24, 0.78), rgba(10, 11, 16, 0.92)),
+    url('/src/assets/images/app_icons_wall.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+html:not(.dark) .chat-bg-icons {
+  background-color: #f1f5f9;
+  background-image:
+    linear-gradient(to bottom, rgba(241, 245, 249, 0.88), rgba(248, 250, 252, 0.95)),
+    url('/src/assets/images/app_icons_wall.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.safe-top {
+  padding-top: max(0.6rem, env(safe-area-inset-top));
+}
+
+.pt-safe {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.fluid-heading {
+  font-size: clamp(0.95rem, 1.4vw + 0.65rem, 1.125rem);
+}
+
+.chat-prose {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.chat-prose a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@keyframes tutorToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tutorToastExit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes tutorSheetEnter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tutorModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tutor-toast-in {
+  animation: tutorToastEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tutor-toast-out {
+  animation: tutorToastExit 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tutor-sheet-in {
+  animation: tutorSheetEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tutor-modal-in {
+  animation: tutorModalEnter 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.landing-hero-heading {
+  font-size: clamp(1.55rem, 3.2vw, 2.35rem);
+}
+
+@keyframes tutorLandingFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tutor-landing-fade {
+  animation: tutorLandingFadeIn 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

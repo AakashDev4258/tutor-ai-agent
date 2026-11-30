@@ -1,0 +1,282 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student profile and learning settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "profilePictureUrl": { "type": "string", "maxLength": 2048 },
+        "educationLevel": { "type": "string", "maxLength": 80 },
+        "subjects": { "type": "array" },
+        "learningGoals": { "type": "string", "maxLength": 1000 },
+        "preferredStyle": { "type": "string", "maxLength": 80 },
+        "preferredLanguage": { "type": "string", "maxLength": 60 },
+        "tier": { "type": "string", "maxLength": 40 },
+        "dailyGoalMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Persistent visual and tutoring customization settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "wallpaper": { "type": "string", "enum": ["rain", "dark", "purple", "icons", "custom"] },
+        "customWallpaperUrl": { "type": "string", "maxLength": 2048 },
+        "fontFamily": { "type": "string", "maxLength": 160 },
+        "fontSize": { "type": "string", "enum": ["sm", "md", "lg", "xl"] },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "accent": { "type": "string", "enum": ["purple", "indigo", "violet"] },
+        "bubbleStyle": { "type": "string", "enum": ["rounded", "sharp"] },
+        "persona": { "type": "string", "maxLength": 60 },
+        "activePlugins": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "wallpaper", "fontFamily", "fontSize", "theme", "accent", "bubbleStyle", "updatedAt"]
+    },
+    "LearningProfile": {
+      "title": "LearningProfile",
+      "description": "AI-evaluated student learning profile from assessments and progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "educationLevel": { "type": "string", "maxLength": 80 },
+        "strengths": { "type": "array" },
+        "weaknesses": { "type": "array" },
+        "recommendedFocus": { "type": "string", "maxLength": 1500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "strengths", "weaknesses", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A tutoring conversation owned by a student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "pinned": { "type": "boolean" },
+        "lastMessagePreview": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "subject", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A single message inside a tutoring conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "maxLength": 50000 },
+        "attachments": { "type": "array" },
+        "studyBlocks": { "type": "array" },
+        "followUpPrompt": { "type": "string", "maxLength": 1000 },
+        "quiz": { "type": "object" },
+        "diagrams": { "type": "array" },
+        "referenceImages": { "type": "array" },
+        "intent": { "type": "string", "maxLength": 40 },
+        "agentName": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "userId", "role", "content", "createdAt"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Student feedback or issue report submitted on an AI response.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "messageExcerpt": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "messageId", "category", "createdAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Student course or study project with syllabus notes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "courseCode": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 600 },
+        "syllabusNotes": { "type": "string", "maxLength": 4000 },
+        "sessionCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "createdAt", "updatedAt"]
+    },
+    "Artifact": {
+      "title": "Artifact",
+      "description": "Saved study plan, flashcard set, or revision cheatsheet.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "kind": { "type": "string", "enum": ["study-plan", "flashcards", "cheatsheet"] },
+        "subject": { "type": "string", "maxLength": 100 },
+        "content": { "type": "string", "maxLength": 30000 },
+        "cards": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "kind", "subject", "content", "createdAt"]
+    },
+    "CodeSnippet": {
+      "title": "CodeSnippet",
+      "description": "Saved code or lab snippet from a tutoring session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "filename": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "language": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "code": { "type": "string", "maxLength": 30000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "filename", "language", "code", "createdAt"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Diagnostic assessment conducted by Agent 1.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "questions": { "type": "array" },
+        "answers": { "type": "array" },
+        "score": { "type": "number" },
+        "strengths": { "type": "array" },
+        "weaknesses": { "type": "array" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "questions", "answers", "score", "weaknesses", "createdAt"]
+    },
+    "StudyPlan": {
+      "title": "StudyPlan",
+      "description": "Personalized study schedule created by Agent 3.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "subjects": { "type": "array" },
+        "examinationDate": { "type": "string", "maxLength": 40 },
+        "dailyMinutes": { "type": "integer" },
+        "tasks": { "type": "array" },
+        "scheduleSummary": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjects", "tasks", "updatedAt"]
+    },
+    "ExamAttempt": {
+      "title": "ExamAttempt",
+      "description": "Mock exam attempt and evaluation created by Agent 4.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 160 },
+        "mode": { "type": "string", "enum": ["quiz", "mock-exam"] },
+        "durationMinutes": { "type": "integer" },
+        "questions": { "type": "array" },
+        "answers": { "type": "array" },
+        "score": { "type": "number" },
+        "totalPoints": { "type": "number" },
+        "weakTopics": { "type": "array" },
+        "feedback": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "questions", "answers", "score", "createdAt"]
+    },
+    "ProgressSnapshot": {
+      "title": "ProgressSnapshot",
+      "description": "Student progress and mastery metrics maintained by Agent 5.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "totalStudySessions": { "type": "integer" },
+        "completedTopics": { "type": "array" },
+        "subjectPerformance": { "type": "object" },
+        "learningStreakDays": { "type": "integer" },
+        "weakTopics": { "type": "array" },
+        "historyPoints": { "type": "array" },
+        "recommendations": { "type": "array" },
+        "plannerNotification": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "totalStudySessions", "completedTopics", "subjectPerformance", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Student account profile and learning preferences."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Student UI customization and plugin preferences."
+    },
+    "/users/{userId}/learningProfile/{profileId}": {
+      "schema": { "$ref": "#/entities/LearningProfile" },
+      "description": "AI-maintained learning profile (strengths, weaknesses, focus)."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Student-owned tutoring conversations."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages belonging to student conversations."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/Feedback" },
+      "description": "Student feedback reports on AI tutor responses."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Student study projects and course contexts."
+    },
+    "/artifacts/{artifactId}": {
+      "schema": { "$ref": "#/entities/Artifact" },
+      "description": "Saved study plans, flashcards, and cheatsheets."
+    },
+    "/codeSnippets/{snippetId}": {
+      "schema": { "$ref": "#/entities/CodeSnippet" },
+      "description": "Saved code and lab snippets."
+    },
+    "/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/Assessment" },
+      "description": "Diagnostic assessments from Agent 1."
+    },
+    "/studyPlans/{studyPlanId}": {
+      "schema": { "$ref": "#/entities/StudyPlan" },
+      "description": "Personalized study plans from Agent 3."
+    },
+    "/examAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/ExamAttempt" },
+      "description": "Exam preparation attempts from Agent 4."
+    },
+    "/progress/{userId}": {
+      "schema": { "$ref": "#/entities/ProgressSnapshot" },
+      "description": "Student progress analytics from Agent 5."
+    }
+  }
+}

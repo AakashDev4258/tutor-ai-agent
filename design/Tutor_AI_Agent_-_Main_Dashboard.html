@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tutor AI Agent – Your Personal AI Learning Companion</title>
+<!-- Tailwind CSS v3 with forms and container queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              dark: '#0c0d12',
+              card: '#161722',
+              panel: '#1f202e',
+              border: '#2a2b3d',
+              purple: '#7e3bf2',
+              'purple-dark': '#6320d6',
+              'purple-glow': '#a855f7'
+            }
+          },
+          fontFamily: {
+            mono: ['"Courier New"', 'Courier', 'monospace', 'ui-monospace']
+          }
+        }
+      }
+    };
+  </script>
+<!-- BEGIN: CSS Stylesheets -->
+<style data-purpose="typography">
+    * {
+      font-family: 'Courier New', Courier, monospace;
+      letter-spacing: -0.015em;
+    }
+  </style>
+<style data-purpose="custom-scrollbars-and-effects">
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(14, 15, 22, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e3047;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7e3bf2;
+    }
+
+    /* Glassmorphism and ambient glow */
+    .glass-panel {
+      background: rgba(22, 23, 34, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .purple-glow-btn {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+      box-shadow: 0 4px 18px rgba(126, 59, 242, 0.45);
+      transition: all 0.2s ease-in-out;
+    }
+    .purple-glow-btn:hover {
+      box-shadow: 0 6px 24px rgba(139, 92, 246, 0.65);
+      transform: translateY(-1px);
+    }
+
+    /* City Night Bokeh Rain Background */
+    .chat-bg-rain {
+      background-color: #0b0c10;
+      background-image: 
+        radial-gradient(circle at 75% 20%, rgba(139, 92, 246, 0.28) 0%, transparent 40%),
+        radial-gradient(circle at 25% 65%, rgba(67, 56, 202, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.2) 0%, transparent 35%),
+        linear-gradient(to bottom, rgba(12, 13, 18, 0.72), rgba(10, 11, 15, 0.92)),
+        url('https://lh3.googleusercontent.com/aida-public/AB6AXuADEOwrQ0qy0RF7OSzEmYqG37QH4I4w2vCLRrKbrJuId0vYy5lUHrX07SyfZvDTyyfi6L7d2ZTDedT9VIkijo2BNfd91UQ-UskA8oM9zaL6LBODfInxUmKo1YaJJfP56z7aoUuGTwFmOKOvgekfa9pfnxby9NYSGm7D8xKRhFemcV_BNHmWMJh14owvWo3fua9tA6IdDJEfesgjnC5T5NdLMA96qPPjC356FnXtA8P5lemo4XxzyTBmEg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .chat-bg-dark {
+      background-color: #0d0e14;
+      background-image: radial-gradient(circle at 50% 50%, rgba(26, 27, 40, 0.8) 0%, #090a0f 100%);
+    }
+
+    .chat-bg-purple {
+      background: radial-gradient(circle at 50% 30%, #3b1968 0%, #15092a 60%, #090314 100%);
+    }
+  </style>
+<!-- END: CSS Stylesheets -->
+</head>
+<body class="bg-[#0a0b0f] text-gray-200 antialiased overflow-hidden h-screen w-screen flex flex-col select-none">
+<!-- BEGIN: Application Container -->
+<div class="flex-1 flex overflow-hidden w-full h-full relative" id="app-root">
+<!-- BEGIN: Left Sidebar Navigation -->
+<aside class="w-80 min-w-[280px] max-w-[340px] bg-[#0f1017] border-r border-[#1e202f] flex flex-col justify-between shrink-0 z-20 transition-all duration-300" id="sidebar">
+<!-- Top Brand & Action Area -->
+<div class="p-4 pb-2">
+<!-- Logo and App Title -->
+<div class="flex items-center space-x-3 mb-5 px-1">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-900/40 border border-purple-400/30">
+<!-- Graduation Cap AI Icon -->
+<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-5.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="overflow-hidden">
+<h1 class="text-sm font-bold tracking-tight text-white truncate flex items-center gap-1.5">
+              Tutor AI Agent
+            </h1>
+<p class="text-[10px] text-gray-400 truncate tracking-tighter">Your Personal AI Learn...</p>
+</div>
+</div>
+<!-- Primary Action Button: New Chat -->
+<button class="w-full purple-glow-btn text-white font-semibold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs tracking-wide transition active:scale-[0.98]" id="btn-new-chat">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>+ New Chat</span>
+</button>
+<!-- Sidebar Navigation List -->
+<nav class="mt-5 space-y-1 text-xs">
+<!-- Search -->
+<button class="w-full flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-[#1a1b29] rounded-lg transition-colors group">
+<svg class="w-4 h-4 text-gray-400 group-hover:text-purple-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<circle cx="11" cy="11" r="7" stroke-width="2"></circle>
+<path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+<span class="tracking-wider">Search</span>
+</button>
+<!-- Projects (Styled with dark metallic folder motif) -->
+<button class="w-full flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-[#1a1b29] rounded-lg transition-colors group">
+<div class="w-4 h-4 relative flex items-center justify-center">
+<img alt="Projects Folder" class="w-4 h-4 object-contain filter drop-shadow brightness-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADh3i89frb7LYzG5Vrf8zMedf0kcGyBuC_LNm7tO9o05l9EXe1kZKvL9BeMaSGSGVOI5SPQBvnKo0NMVG8HTokGS3XJZTNXv0bs7RHGBg_LbLUhtq4YIILlF3kXYfICrMSazgOO5Ua-cqRNOnHWU27jkqvPNz2NsJUuofEiwHCgDjcUQYyFoxKpDBVOgOvGq7GTcn3LcB0fbLqw64CMS6-17JMSgC10OZnSVoqY6vxgTZ3vP9JVBA7pw"/>
+</div>
+<span class="tracking-wider">Projects</span>
+</button>
+<!-- Artifacts -->
+<button class="w-full flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-[#1a1b29] rounded-lg transition-colors group">
+<svg class="w-4 h-4 text-gray-400 group-hover:text-purple-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+<span class="tracking-wider">Artifacts</span>
+</button>
+<!-- Code -->
+<button class="w-full flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-[#1a1b29] rounded-lg transition-colors group">
+<svg class="w-4 h-4 text-gray-400 group-hover:text-purple-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="tracking-wider">Code</span>
+</button>
+<!-- Plugins -->
+<button class="w-full flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-[#1a1b29] rounded-lg transition-colors group">
+<svg class="w-4 h-4 text-gray-400 group-hover:text-purple-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="tracking-wider">Plugins</span>
+</button>
+</nav>
+</div>
+<!-- Chats and Tasks History List -->
+<div class="flex-1 overflow-y-auto px-4 mt-2 border-t border-[#1a1c2b] pt-4">
+<div class="flex items-center justify-between text-[11px] font-semibold text-gray-400 tracking-wider mb-2 px-1">
+<span class="flex items-center gap-1.5 uppercase">
+<svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+            Chats and Tasks
+          </span>
+<button class="hover:text-purple-300 lowercase text-[10px] text-gray-400 underline">View all</button>
+</div>
+<div class="space-y-1 text-xs">
+<!-- Chat Item 1 (Active) -->
+<div class="p-2.5 rounded-lg bg-[#181926] border border-purple-500/20 text-white flex items-center justify-between cursor-pointer transition hover:bg-[#202233]">
+<span class="truncate font-medium pr-2 text-purple-200">Study Plan Help</span>
+<span class="text-[10px] text-gray-400 shrink-0">2m</span>
+</div>
+<!-- Chat Item 2 -->
+<div class="p-2.5 rounded-lg hover:bg-[#181926]/70 text-gray-300 flex items-center justify-between cursor-pointer transition">
+<span class="truncate pr-2">Computer Networks</span>
+<span class="text-[10px] text-gray-400 shrink-0">1h</span>
+</div>
+<!-- Chat Item 3 -->
+<div class="p-2.5 rounded-lg hover:bg-[#181926]/70 text-gray-300 flex items-center justify-between cursor-pointer transition">
+<span class="truncate pr-2">Calculus III Integration</span>
+<span class="text-[10px] text-gray-400 shrink-0">3h</span>
+</div>
+<!-- Chat Item 4 -->
+<div class="p-2.5 rounded-lg hover:bg-[#181926]/70 text-gray-300 flex items-center justify-between cursor-pointer transition">
+<span class="truncate pr-2">Python Asyncio Lab</span>
+<span class="text-[10px] text-gray-400 shrink-0">1d</span>
+</div>
+</div>
+</div>
+<!-- Bottom User Profile Bar -->
+<div class="p-3 border-t border-[#1d1f30] bg-[#0c0d13] flex items-center justify-between">
+<div class="flex items-center gap-2.5 overflow-hidden">
+<div class="w-8 h-8 rounded-full bg-purple-700/60 border border-purple-400/40 text-purple-200 flex items-center justify-center font-bold text-xs shrink-0">
+            A
+          </div>
+<div class="truncate">
+<p class="text-xs font-semibold text-gray-200 truncate">Akash</p>
+<p class="text-[10px] text-gray-400 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Free
+            </p>
+</div>
+</div>
+<button class="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-[#1e202f] transition" title="User Settings">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</aside>
+<!-- END: Left Sidebar Navigation -->
+<!-- BEGIN: Main Chat View Area -->
+<main class="flex-1 flex flex-col h-full relative overflow-hidden bg-[#10111a]" id="main-chat-container">
+<!-- Top Chat Header Bar -->
+<header class="h-14 bg-[#12131c]/90 border-b border-[#202235] px-5 flex items-center justify-between shrink-0 backdrop-blur-md z-10">
+<!-- Agent Identity & Status -->
+<div class="flex items-center space-x-3">
+<div class="w-8 h-8 rounded-lg bg-purple-900/60 border border-purple-500/40 flex items-center justify-center relative">
+<svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-5.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<!-- Active Status Indicator -->
+<span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-[#12131c] rounded-full"></span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-xs font-bold text-white tracking-wide">Tutor AI Agent</h2>
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+</div>
+<p class="text-[10px] text-gray-400 tracking-tight">Active Online • Computer Networks Tutor</p>
+</div>
+</div>
+<!-- Chat Header Controls / Customization Trigger -->
+<div class="flex items-center space-x-2">
+<!-- Maximize / Focus View -->
+<button class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1f2133] transition" title="Focus Mode">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<!-- Font Size Adjustment Toggle -->
+<button class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1f2133] transition flex items-center text-xs font-bold font-serif" id="btn-quick-font" title="Font options">
+            Aa
+          </button>
+<!-- Palette / Customize Button -->
+<button class="p-1.5 rounded-lg text-purple-300 bg-purple-950/60 border border-purple-500/30 hover:bg-purple-900/60 hover:text-white transition flex items-center gap-1.5 text-xs px-2.5" id="btn-toggle-customize" title="Customize Chat Appearance">
+<svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M7 21a4 4 0 01-4-4 5 5 0 013-4.59V5a2 2 0 114 0v7.41A5 5 0 0113 17a4 4 0 01-4 4zm0 0h10a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="hidden sm:inline text-[11px]">Theme</span>
+</button>
+<!-- Tutor Menu -->
+<button class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1f2133] transition">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</header>
+<!-- BEGIN: Scrollable Chat Canvas -->
+<div class="chat-bg-rain flex-1 overflow-y-auto px-4 sm:px-10 py-6 space-y-6 relative transition-all duration-300" id="chat-messages-viewport">
+<!-- BEGIN: Floating Customization Drawer / Modal -->
+<div class="hidden absolute top-4 right-6 w-80 glass-panel rounded-2xl shadow-2xl border border-purple-500/30 p-4 z-40 text-xs text-gray-200 animate-in fade-in zoom-in-95 duration-150" id="customize-modal">
+<div class="flex items-center justify-between pb-3 border-b border-gray-700/60">
+<span class="font-bold tracking-wide text-sm text-white">Customize</span>
+<button class="text-gray-400 hover:text-white p-1 rounded-md hover:bg-white/10 transition" id="btn-close-customize">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<!-- Section 1: Chat Wallpaper -->
+<div class="py-3">
+<label class="block text-[10px] font-bold text-gray-400 tracking-wider uppercase mb-2">Chat Wallpaper</label>
+<div class="grid grid-cols-4 gap-2 mb-2">
+<!-- Rain Bokeh Theme Thumbnail (Active) -->
+<button class="wallpaper-option relative h-12 rounded-lg border-2 border-purple-500 overflow-hidden group shadow-md" data-bg="rain">
+<img alt="Rain City" class="w-full h-full object-cover scale-150" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADEOwrQ0qy0RF7OSzEmYqG37QH4I4w2vCLRrKbrJuId0vYy5lUHrX07SyfZvDTyyfi6L7d2ZTDedT9VIkijo2BNfd91UQ-UskA8oM9zaL6LBODfInxUmKo1YaJJfP56z7aoUuGTwFmOKOvgekfa9pfnxby9NYSGm7D8xKRhFemcV_BNHmWMJh14owvWo3fua9tA6IdDJEfesgjnC5T5NdLMA96qPPjC356FnXtA8P5lemo4XxzyTBmEg"/>
+<div class="absolute inset-0 bg-purple-900/30 flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-white shadow"></span>
+</div>
+</button>
+<!-- Solid Dark Charcoal -->
+<button class="wallpaper-option relative h-12 rounded-lg border border-gray-700 hover:border-purple-400 overflow-hidden bg-[#0d0e14] flex items-center justify-center" data-bg="dark">
+<span class="w-2.5 h-2.5 rounded-full bg-gray-600"></span>
+</button>
+<!-- Gradient Purple -->
+<button class="wallpaper-option relative h-12 rounded-lg border border-gray-700 hover:border-purple-400 overflow-hidden bg-gradient-to-br from-purple-900 via-indigo-950 to-black" data-bg="purple">
+</button>
+<!-- Metallic Minimalist -->
+<button class="wallpaper-option relative h-12 rounded-lg border border-gray-700 hover:border-purple-400 overflow-hidden bg-[#181a24]" data-bg="dark">
+</button>
+</div>
+<!-- Upload Custom Wallpaper Button -->
+<button class="w-full py-1.5 px-3 rounded-lg border border-gray-700/80 bg-[#12131d]/60 hover:bg-[#1a1b29] text-[11px] text-gray-300 flex items-center justify-center gap-1.5 transition">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Upload Wallpaper</span>
+</button>
+</div>
+<!-- Section 2: Font Customization -->
+<div class="py-3 border-t border-gray-700/60">
+<label class="block text-[10px] font-bold text-gray-400 tracking-wider uppercase mb-2">Font Customization</label>
+<!-- Dropdown -->
+<div class="relative mb-2">
+<select class="w-full bg-[#13141f] border border-gray-700 rounded-lg text-xs text-white py-1.5 px-2.5 pr-8 focus:border-purple-500 focus:ring-0" id="font-family-select">
+<option selected="" value="'Courier New', Courier, monospace">Courier New ✓</option>
+<option value="monospace">Standard Monospace</option>
+<option value="ui-sans-serif, system-ui">Modern Sans Serif</option>
+</select>
+</div>
+<!-- Size Pills -->
+<div class="grid grid-cols-4 gap-1 text-[11px]" id="font-size-pills">
+<button class="font-size-btn py-1 rounded bg-[#13141f] hover:bg-[#1e202f] text-gray-300" data-size="sm">Small</button>
+<button class="font-size-btn py-1 rounded bg-purple-600 font-bold text-white shadow" data-size="md">Medium</button>
+<button class="font-size-btn py-1 rounded bg-[#13141f] hover:bg-[#1e202f] text-gray-300" data-size="lg">Large</button>
+<button class="font-size-btn py-1 rounded bg-[#13141f] hover:bg-[#1e202f] text-gray-300" data-size="xl">XL</button>
+</div>
+</div>
+<!-- Section 3: Appearance -->
+<div class="pt-3 border-t border-gray-700/60 space-y-3">
+<div class="flex items-center justify-between text-[11px]">
+<span class="text-gray-400 font-medium">Theme</span>
+<div class="inline-flex rounded-lg bg-[#11121c] p-0.5 border border-gray-700">
+<button class="px-2 py-0.5 rounded bg-purple-600 text-white font-medium">Dark</button>
+<button class="px-2 py-0.5 rounded text-gray-400 hover:text-white">Light</button>
+</div>
+</div>
+<div class="flex items-center justify-between text-[11px]">
+<span class="text-gray-400 font-medium">Accent</span>
+<div class="flex items-center space-x-1.5">
+<button class="w-5 h-5 rounded-full bg-purple-600 ring-2 ring-purple-300 ring-offset-2 ring-offset-[#161722]"></button>
+<button class="w-5 h-5 rounded-full bg-indigo-500"></button>
+<button class="w-5 h-5 rounded-full bg-purple-800"></button>
+</div>
+</div>
+<div class="flex items-center justify-between text-[11px]">
+<span class="text-gray-400 font-medium">Bubble Style</span>
+<div class="inline-flex rounded-lg bg-[#11121c] p-0.5 border border-gray-700">
+<button class="px-2 py-0.5 rounded bg-purple-600 text-white font-medium" id="bubble-rounded-btn">Rounded</button>
+<button class="px-2 py-0.5 rounded text-gray-400 hover:text-white" id="bubble-sharp-btn">Sharp</button>
+</div>
+</div>
+</div>
+</div>
+<!-- END: Floating Customization Drawer / Modal -->
+<!-- BEGIN: User Message 1 (Right-aligned, Purple Bubble) -->
+<div class="flex flex-col items-end w-full group">
+<div class="chat-bubble-user max-w-[85%] md:max-w-xl rounded-2xl rounded-tr-sm bg-gradient-to-r from-purple-700 to-[#7839ee] text-white p-3.5 shadow-lg shadow-purple-950/40 border border-purple-400/30">
+<p class="text-xs sm:text-[13px] leading-relaxed select-text">
+              It’s pouring rain outside tonight and I am focused on my Computer Networks notes. Can you draft a 2-hour study session?
+            </p>
+</div>
+<!-- Message Status Timestamp -->
+<div class="flex items-center space-x-1 text-[10px] text-gray-400 mt-1 mr-1">
+<span>10:42 PM</span>
+<!-- Double checkmark (Read indicator) -->
+<svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M3 13l4 4L18 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M9 13l4 4L22 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+</div>
+<!-- END: User Message 1 -->
+<!-- BEGIN: Tutor AI Message 1 (Left-aligned, Glassy Charcoal Bubble) -->
+<div class="flex items-start gap-2.5 max-w-[92%] md:max-w-2xl group">
+<!-- Tutor Avatar Indicator -->
+<div class="w-7 h-7 rounded-lg bg-purple-900/80 border border-purple-500/50 flex items-center justify-center shrink-0 mt-0.5 shadow">
+<svg class="w-3.5 h-3.5 text-purple-300" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-5.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<div class="flex flex-col">
+<div class="chat-bubble-ai rounded-2xl rounded-tl-sm bg-[#161723]/95 backdrop-blur-md border border-[#2b2d42] p-4 text-gray-100 shadow-xl space-y-3">
+<p class="text-xs sm:text-[13px] leading-relaxed">
+                Rainy nights are actually ideal for deep focus! Let’s break your 2 hours into 3 structured blocks:
+              </p>
+<!-- Structured Tutoring Plan List -->
+<div class="bg-[#0e0f17]/80 rounded-xl p-3 border border-purple-500/20 text-xs sm:text-[12px] space-y-2 text-purple-200">
+<div class="flex items-start gap-2">
+<span class="font-bold text-purple-400">1.</span>
+<span><strong>0:00–0:40</strong> | TCP/IP &amp; OSI Layers (Active Recall)</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-bold text-purple-400">2.</span>
+<span><strong>0:40–0:50</strong> | Short stretch &amp; water break</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-bold text-purple-400">3.</span>
+<span><strong>0:50–1:30</strong> | Subnetting Practice Problems</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-bold text-purple-400">4.</span>
+<span><strong>1:30–2:00</strong> | Quick Flashcard Review</span>
+</div>
+</div>
+<p class="text-xs sm:text-[13px] text-gray-200">
+                Want me to quiz you on the OSI model first?
+              </p>
+</div>
+<div class="text-[10px] text-gray-400 mt-1 ml-1">
+<span>10:42 PM</span>
+</div>
+</div>
+</div>
+<!-- END: Tutor AI Message 1 -->
+<!-- BEGIN: User Message 2 (Right-aligned) -->
+<div class="flex flex-col items-end w-full group">
+<div class="chat-bubble-user max-w-[85%] md:max-w-xl rounded-2xl rounded-tr-sm bg-gradient-to-r from-purple-700 to-[#7839ee] text-white p-3.5 shadow-lg shadow-purple-950/40 border border-purple-400/30">
+<p class="text-xs sm:text-[13px] leading-relaxed select-text">
+              Yes! Start with Layer 3 and Layer 4.
+            </p>
+</div>
+<div class="flex items-center space-x-1 text-[10px] text-gray-400 mt-1 mr-1">
+<span>10:43 PM</span>
+<svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M3 13l4 4L18 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M9 13l4 4L22 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+</div>
+<!-- END: User Message 2 -->
+</div>
+<!-- END: Scrollable Chat Canvas -->
+<!-- BEGIN: Message Composer Bottom Bar -->
+<footer class="p-3 sm:p-4 bg-[#11121b]/95 border-t border-[#1e202f] shrink-0 backdrop-blur-md">
+<form class="max-w-4xl mx-auto flex items-center gap-2 bg-[#181926]/90 border border-purple-500/30 rounded-2xl p-2 px-3 focus-within:border-purple-500 focus-within:shadow-[0_0_15px_rgba(126,59,242,0.25)] transition duration-200" id="chat-form">
+<!-- Attachment Icons Group -->
+<div class="flex items-center space-x-1 text-gray-400 shrink-0">
+<!-- Image Attachment Button -->
+<button class="p-1.5 hover:text-purple-300 hover:bg-white/5 rounded-lg transition" title="Attach Image" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<rect height="18" rx="2" stroke-width="2" width="18" x="3" y="3"></rect>
+<circle cx="8.5" cy="8.5" r="1.5" stroke-width="2"></circle>
+<path d="M21 15l-5-5L5 21" stroke-width="2"></path>
+</svg>
+</button>
+<!-- Document Attachment Button -->
+<button class="p-1.5 hover:text-purple-300 hover:bg-white/5 rounded-lg transition" title="Attach Document" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<!-- Main Input Field -->
+<input autocomplete="off" class="flex-1 bg-transparent border-0 text-white text-xs sm:text-sm focus:ring-0 placeholder-gray-500 px-2 py-1.5" id="chat-input" placeholder="Ask anything..." type="text"/>
+<!-- Voice / Mic Input Button -->
+<button class="p-1.5 text-gray-400 hover:text-purple-300 hover:bg-white/5 rounded-lg transition shrink-0" title="Voice Input" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m-4 0h8m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+<!-- Submit Button -->
+<button class="purple-glow-btn w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 active:scale-95 transition" title="Send Message" type="submit">
+<svg class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
+<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+</svg>
+</button>
+</form>
+</footer>
+<!-- END: Message Composer Bottom Bar -->
+</main>
+<!-- END: Main Chat View Area -->
+</div>
+<!-- END: Application Container -->
+<!-- BEGIN: Vanilla JavaScript Interactions -->
+<script data-purpose="chat-interactivity">
+    document.addEventListener('DOMContentLoaded', () => {
+      // Elements targeting
+      const btnToggleCustomize = document.getElementById('btn-toggle-customize');
+      const btnCloseCustomize = document.getElementById('btn-close-customize');
+      const customizeModal = document.getElementById('customize-modal');
+      const chatViewport = document.getElementById('chat-messages-viewport');
+      const chatForm = document.getElementById('chat-form');
+      const chatInput = document.getElementById('chat-input');
+      const fontSelect = document.getElementById('font-family-select');
+      const fontSizeButtons = document.querySelectorAll('.font-size-btn');
+      const wallpaperOptions = document.querySelectorAll('.wallpaper-option');
+      const btnRounded = document.getElementById('bubble-rounded-btn');
+      const btnSharp = document.getElementById('bubble-sharp-btn');
+
+      // Toggle Customization Modal
+      btnToggleCustomize.addEventListener('click', (e) => {
+        e.stopPropagation();
+        customizeModal.classList.toggle('hidden');
+      });
+
+      btnCloseCustomize.addEventListener('click', () => {
+        customizeModal.classList.add('hidden');
+      });
+
+      // Close modal when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!customizeModal.contains(e.target) && !btnToggleCustomize.contains(e.target)) {
+          customizeModal.classList.add('hidden');
+        }
+      });
+
+      // Wallpaper selector functionality
+      wallpaperOptions.forEach(btn => {
+        btn.addEventListener('click', () => {
+          wallpaperOptions.forEach(b => {
+            b.classList.remove('border-purple-500', 'border-2');
+            b.classList.add('border-gray-700');
+          });
+          btn.classList.remove('border-gray-700');
+          btn.classList.add('border-purple-500', 'border-2');
+
+          const bgType = btn.getAttribute('data-bg');
+          chatViewport.classList.remove('chat-bg-rain', 'chat-bg-dark', 'chat-bg-purple');
+          if (bgType === 'rain') {
+            chatViewport.classList.add('chat-bg-rain');
+          } else if (bgType === 'dark') {
+            chatViewport.classList.add('chat-bg-dark');
+          } else if (bgType === 'purple') {
+            chatViewport.classList.add('chat-bg-purple');
+          }
+        });
+      });
+
+      // Font Family Switcher
+      fontSelect.addEventListener('change', (e) => {
+        document.body.style.fontFamily = e.target.value;
+      });
+
+      // Font Size Switcher
+      fontSizeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          fontSizeButtons.forEach(b => {
+            b.classList.remove('bg-purple-600', 'text-white', 'font-bold', 'shadow');
+            b.classList.add('bg-[#13141f]', 'text-gray-300');
+          });
+          btn.classList.add('bg-purple-600', 'text-white', 'font-bold', 'shadow');
+          btn.classList.remove('bg-[#13141f]', 'text-gray-300');
+
+          const size = btn.getAttribute('data-size');
+          const bubbles = document.querySelectorAll('.chat-bubble-user p, .chat-bubble-ai p, .chat-bubble-ai div');
+          bubbles.forEach(el => {
+            el.classList.remove('text-[11px]', 'text-xs', 'text-sm', 'text-base');
+            if (size === 'sm') el.classList.add('text-[11px]');
+            else if (size === 'md') el.classList.add('text-xs');
+            else if (size === 'lg') el.classList.add('text-sm');
+            else if (size === 'xl') el.classList.add('text-base');
+          });
+        });
+      });
+
+      // Bubble Corners Style Switcher (Rounded vs Sharp)
+      btnSharp.addEventListener('click', () => {
+        btnSharp.classList.add('bg-purple-600', 'text-white');
+        btnSharp.classList.remove('text-gray-400');
+        btnRounded.classList.remove('bg-purple-600', 'text-white');
+        btnRounded.classList.add('text-gray-400');
+
+        document.querySelectorAll('.chat-bubble-user, .chat-bubble-ai').forEach(b => {
+          b.classList.remove('rounded-2xl', 'rounded-tr-sm', 'rounded-tl-sm');
+          b.classList.add('rounded-sm');
+        });
+      });
+
+      btnRounded.addEventListener('click', () => {
+        btnRounded.classList.add('bg-purple-600', 'text-white');
+        btnRounded.classList.remove('text-gray-400');
+        btnSharp.classList.remove('bg-purple-600', 'text-white');
+        btnSharp.classList.add('text-gray-400');
+
+        document.querySelectorAll('.chat-bubble-user').forEach(b => {
+          b.classList.remove('rounded-sm');
+          b.classList.add('rounded-2xl', 'rounded-tr-sm');
+        });
+        document.querySelectorAll('.chat-bubble-ai').forEach(b => {
+          b.classList.remove('rounded-sm');
+          b.classList.add('rounded-2xl', 'rounded-tl-sm');
+        });
+      });
+
+      // Sending messages dynamically
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        // Current timestamp formatted
+        const now = new Date();
+        const hours = now.getHours();
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        const formattedTime = `${hours % 12 || 12}:${minutes} ${ampm}`;
+
+        // Append user response
+        const userMsgDiv = document.createElement('div');
+        userMsgDiv.className = 'flex flex-col items-end w-full group animate-in fade-in duration-200';
+        userMsgDiv.innerHTML = `
+          <div class="chat-bubble-user max-w-[85%] md:max-w-xl rounded-2xl rounded-tr-sm bg-gradient-to-r from-purple-700 to-[#7839ee] text-white p-3.5 shadow-lg shadow-purple-950/40 border border-purple-400/30">
+            <p class="text-xs sm:text-[13px] leading-relaxed select-text">${escapeHtml(text)}</p>
+          </div>
+          <div class="flex items-center space-x-1 text-[10px] text-gray-400 mt-1 mr-1">
+            <span>${formattedTime}</span>
+            <svg class="w-3.5 h-3.5 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 13l4 4L18 6" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 13l4 4L22 6" />
+            </svg>
+          </div>
+        `;
+        chatViewport.appendChild(userMsgDiv);
+        chatInput.value = '';
+        chatViewport.scrollTop = chatViewport.scrollHeight;
+
+        // Simulated AI Tutor Reply
+        setTimeout(() => {
+          const aiMsgDiv = document.createElement('div');
+          aiMsgDiv.className = 'flex items-start gap-2.5 max-w-[92%] md:max-w-2xl group animate-in fade-in duration-300';
+          aiMsgDiv.innerHTML = `
+            <div class="w-7 h-7 rounded-lg bg-purple-900/80 border border-purple-500/50 flex items-center justify-center shrink-0 mt-0.5 shadow">
+              <svg class="w-3.5 h-3.5 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-5.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <div class="chat-bubble-ai rounded-2xl rounded-tl-sm bg-[#161723]/95 backdrop-blur-md border border-[#2b2d42] p-4 text-gray-100 shadow-xl space-y-2">
+                <p class="text-xs sm:text-[13px] leading-relaxed">
+                  <strong>Question 1:</strong> In Layer 4 (Transport Layer), what is the key difference in connection management between TCP and UDP?
+                </p>
+              </div>
+              <div class="text-[10px] text-gray-400 mt-1 ml-1">
+                <span>${formattedTime}</span>
+              </div>
+            </div>
+          `;
+          chatViewport.appendChild(aiMsgDiv);
+          chatViewport.scrollTop = chatViewport.scrollHeight;
+        }, 900);
+      });
+
+      function escapeHtml(string) {
+        return String(string).replace(/[&<>"'`=\/]/g, function (s) {
+          return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;',
+            '/': '&#x2F;',
+            '=': '&#x3D;',
+            '`': '&#x60;'
+          }[s];
+        });
+      }
+    });
+  </script>
+<!-- END: Vanilla JavaScript Interactions -->
+</body></html>
